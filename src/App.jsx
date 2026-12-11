@@ -100,7 +100,15 @@ export default function App() {
       e.preventDefault();
       history.replaceState(null, "", "#" + id);
       // the mobile menu locks the page scroll while it is open: give it a moment to unlock first
-      setTimeout(() => smoothTo(el), 80);
+      // if the user scrolls themselves during this short wait (a stalled page can delay it), do not start at all
+      let cancelled = false;
+      const cancel = () => { cancelled = true; };
+      const ev = ["wheel", "touchstart", "keydown"];
+      ev.forEach((n) => window.addEventListener(n, cancel, { passive: true, once: true }));
+      setTimeout(() => {
+        ev.forEach((n) => window.removeEventListener(n, cancel));
+        if (!cancelled) smoothTo(el);
+      }, 80);
     };
     document.addEventListener("click", onClick);
     return () => document.removeEventListener("click", onClick);
