@@ -1,0 +1,17 @@
+# Claude Code files and private notes stay out of the repo
+CLAUDE.md
+GUIDE.md
+.claude/
+
+# Build output and dependencies
+node_modules
+dist
+dist-server
+.vercel
+
+# Secrets and OS files
+.env
+.env.*
+.DS_Store
+Thumbs.db
+.vscode/
