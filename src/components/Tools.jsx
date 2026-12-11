@@ -143,6 +143,9 @@ function PlanTool() {
   const { toast } = useApp();
   const [o, set] = useState({ goal: "muscle", level: "beginner", days: 4 });
   const plan = useMemo(() => generatePlan(o), [o]);
+  // one day open at a time (it keeps the section short); "" means every day is closed
+  const [openDay, setOpenDay] = useState("Day 1");
+  const current = openDay === "" || plan.some((d) => d.label === openDay) ? openDay : plan[0]?.label;
   const copied = useRef(false);
   const copy = async () => {
     try {
@@ -176,8 +179,8 @@ function PlanTool() {
       </form>
       <div className="result plan" aria-live="polite">
         {plan.map((d) => (
-          <details key={d.label} className="day-plan" open={d.label === "Day 1"}>
-            <summary><b>{d.label}</b> <span>{d.focus}</span></summary>
+          <details key={d.label} className="day-plan" open={current === d.label}>
+            <summary onClick={(e) => { e.preventDefault(); setOpenDay(current === d.label ? "" : d.label); }}><b>{d.label}</b> <span>{d.focus}</span></summary>
             <table>
               <thead><tr><th scope="col">Exercise</th><th scope="col">Sets x reps</th><th scope="col">Rest</th></tr></thead>
               <tbody>
