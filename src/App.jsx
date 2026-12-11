@@ -32,6 +32,40 @@ function jumpTo(el, tries = 5) {
   }, 70);
 }
 
+let anim = 0; // id of the running animation frame, 0 when idle
+
+/** Smooth scroll to a section that stays accurate. The browser's own smooth scroll aims at a position worked out before the sections on the way are drawn,
+ *  so it stops far from the target. This one works out the target again on every frame, so it follows the layout, and it finishes with a jump check.
+ *  Wheel, touch or a key press stops it, and reduced motion jumps straight away. */
+function smoothTo(el) {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return jumpTo(el);
+  cancelAnimationFrame(anim);
+  const pad = () => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  const target = () => window.scrollY + el.getBoundingClientRect().top - pad();
+  const from = window.scrollY;
+  const duration = Math.min(900, 300 + Math.abs(target() - from) * 0.12);
+  const t0 = performance.now();
+  const events = ["wheel", "touchstart", "keydown"];
+  const stop = () => {
+    cancelAnimationFrame(anim);
+    anim = 0;
+    events.forEach((n) => window.removeEventListener(n, stop));
+  };
+  events.forEach((n) => window.addEventListener(n, stop, { passive: true }));
+  const step = (now) => {
+    const p = Math.min(1, (now - t0) / duration);
+    const eased = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+    window.scrollTo({ top: from + (target() - from) * eased, behavior: "instant" });
+    if (p < 1) {
+      anim = requestAnimationFrame(step);
+    } else {
+      stop();
+      jumpTo(el); // final check: a section drawn on the way can still move the target
+    }
+  };
+  anim = requestAnimationFrame(step);
+}
+
 function useProgressive(total) {
   const [n, setN] = useState(0);
   useEffect(() => {
@@ -66,7 +100,7 @@ export default function App() {
       e.preventDefault();
       history.replaceState(null, "", "#" + id);
       // the mobile menu locks the page scroll while it is open: give it a moment to unlock first
-      setTimeout(() => jumpTo(el), 80);
+      setTimeout(() => smoothTo(el), 80);
     };
     document.addEventListener("click", onClick);
     return () => document.removeEventListener("click", onClick);
