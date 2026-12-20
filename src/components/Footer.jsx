@@ -110,7 +110,7 @@ export default function Footer() {
       <div className="footer__bottom">
         <div className="container">
           &copy; {new Date().getFullYear()} IronPulse Gym. All rights reserved. &bull; A project by{" "}
-          <a href="https://github.com/AbdulKhaliqdevv" target="_blank" rel="noopener noreferrer">Abdulkhaliq.dev</a>        </div>
+          <a href="https://abdulkhaliq-dev.vercel.app/" target="_blank" rel="noopener noreferrer">Abdulkhaliq.dev</a>        </div>
       </div>
     </footer>
   );
